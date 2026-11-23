@@ -31,9 +31,13 @@ constexpr uint8_t LCD_COLS     = 16;
 constexpr uint8_t LCD_ROWS     = 2;
 
 // ── SG90 Servo Motor ─────────────────────────────────────────────
-constexpr uint8_t SERVO_PIN      = 13;  // PWM signal to servo
-constexpr int     SERVO_LOCKED   = 0;   // Degrees: locked (fully closed)
-constexpr int     SERVO_UNLOCKED = 90;  // Degrees: unlocked (locker open)
+constexpr uint8_t SERVO_PIN               = 13;  // PWM signal to servo
+constexpr int     SERVO_MIN_ANGLE         = 0;   // Minimum supported position
+constexpr int     SERVO_MAX_ANGLE         = 180; // Maximum supported position
+constexpr int     SERVO_MOVEMENT_THRESHOLD = 90;  // Shared movement threshold
+constexpr int     SERVO_LOCKED            = SERVO_MIN_ANGLE;
+constexpr int     SERVO_UNLOCKED          = SERVO_MOVEMENT_THRESHOLD;
+constexpr int     SERVO_INITIAL_ANGLE     = SERVO_MOVEMENT_THRESHOLD;
 
 // ── Status LEDs ──────────────────────────────────────────────────
 constexpr uint8_t LED_GREEN_PIN = 26;  // Green LED (Access Granted)

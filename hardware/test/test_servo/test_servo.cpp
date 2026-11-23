@@ -6,7 +6,7 @@
  *   1. Servo attach and initial position
  *   2. Sweep to LOCKED position (0°)
  *   3. Sweep to UNLOCKED position (90°)
- *   4. Full range sweep (0° to 180°) for range-of-motion check
+ *   4. Full range sweep (minimum to maximum) for range-of-motion check
  *   5. Return to locked position
  *
  * Visual Verification:
@@ -72,7 +72,9 @@ void test_servo_lock_position() {
 
 // ── Test: Move to Unlocked Position (90°) ────────────────────────
 void test_servo_unlock_position() {
-    Serial.println("[TEST] Moving servo to UNLOCKED position (90°)...");
+    Serial.print("[TEST] Moving servo to UNLOCKED position (");
+    Serial.print(SERVO_UNLOCKED);
+    Serial.println("°)...");
     moveTo(SERVO_UNLOCKED, 10);
     delay(500);
 
@@ -86,18 +88,18 @@ void test_servo_unlock_position() {
 
 // ── Test: Full Range of Motion ────────────────────────────────────
 void test_servo_full_range() {
-    Serial.println("[TEST] Full range sweep 0° → 180° → 0°...");
+    Serial.println("[TEST] Full range sweep MIN → MAX → MIN...");
 
-    moveTo(0, 8);
+    moveTo(SERVO_MIN_ANGLE, 8);
     delay(300);
-    moveTo(90, 8);
+    moveTo(SERVO_MOVEMENT_THRESHOLD, 8);
     delay(300);
-    moveTo(180, 8);
+    moveTo(SERVO_MAX_ANGLE, 8);
     delay(300);
-    moveTo(0, 8);
+    moveTo(SERVO_MIN_ANGLE, 8);
     delay(300);
 
-    TEST_ASSERT_EQUAL_MESSAGE(0, currentAngle,
+    TEST_ASSERT_EQUAL_MESSAGE(SERVO_MIN_ANGLE, currentAngle,
         "Servo did not return to 0° after full range sweep");
 
     Serial.println("[TEST] Full range sweep: PASS");
@@ -134,7 +136,11 @@ void setup() {
     Serial.println("  EviLog Servo Component Test");
     Serial.println("  Board: ESP32 DevKit V1");
     Serial.println("  Servo: SG90 on GPIO13");
-    Serial.println("  Locked=0°  Unlocked=90°");
+    Serial.print("  Locked=");
+    Serial.print(SERVO_LOCKED);
+    Serial.print("°  Unlocked=");
+    Serial.print(SERVO_UNLOCKED);
+    Serial.println("°");
     Serial.println("===========================================");
 
     UNITY_BEGIN();

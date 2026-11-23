@@ -10,7 +10,7 @@
 
 - ESP32 is powered via **USB** from laptop during development.
 - MFRC522 and LCD run on **3.3V** from the ESP32's 3V3 pin.
-- SG90 Servo requires **5V** (use the ESP32 DevKit's VIN or a separate 5V supply).
+- SG90 Servo requires a **separate regulated 5V supply (≥1A)**; connect its ground to ESP32 GND.
 - LEDs require **220Ω resistors** in series to limit current.
 - Active Buzzer: driven directly from GPIO33 (5–12mA, within ESP32 GPIO limit).
 
@@ -32,8 +32,8 @@
 | **LCD 16×2 (I2C)** | VCC | 5V | VIN | Red |
 | **LCD 16×2 (I2C)** | GND | GND | GND | Black |
 | **SG90 Servo** | Signal | GPIO 13 | D13 | Orange |
-| **SG90 Servo** | VCC | 5V | VIN | Red |
-| **SG90 Servo** | GND | GND | GND | Black |
+| **SG90 Servo** | VCC | External regulated 5V supply (≥1A) | — | Red |
+| **SG90 Servo** | GND | Supply GND and ESP32 GND (common ground) | GND | Black |
 | **Green LED** | Anode (+) | GPIO 26 | D26 | Green |
 | **Green LED** | Cathode (−) | GND (via 220Ω) | GND | Black |
 | **Red LED** | Anode (+) | GPIO 25 | D25 | Red |
@@ -85,14 +85,14 @@ GND  ────────────────► GND
 ### 3. SG90 Servo Motor
 
 ```
-SG90 Servo (3-wire)   ESP32 DevKit V1
-───────────────────   ─────────────────
+SG90 Servo (3-wire)   ESP32 DevKit V1 / External Supply
+───────────────────   ─────────────────────────────────
 Orange (Signal) ────► GPIO 13 (D13)  [PWM signal — 50Hz]
-Red    (VCC)    ────► 5V (VIN)       [Servo needs 5V, not 3.3V]
-Brown  (GND)    ────► GND
+Red    (VCC)    ────► External regulated 5V supply (≥1A)
+Brown  (GND)    ────► Supply GND and ESP32 GND (common ground)
 ```
 
-> **Note**: SG90 may cause voltage drops when moving under load. Use a capacitor (100µF/10V) across the servo's VCC and GND if the ESP32 resets during servo movement.
+> **Important**: Do not power the servo from the ESP32 3.3V pin. The servo can draw high transient current; use an external regulated 5V supply rather than the ESP32 board's 5V rail. The supply ground must connect to ESP32 GND for the GPIO 13 PWM signal to work. A capacitor (100µF/10V) across the servo supply can help with voltage drops.
 
 ### 4. Green LED (Access Granted)
 
@@ -132,16 +132,13 @@ rfid.PCD_Init()             ← Init RFID on the bus
 ## 🔋 Power Supply Diagram
 
 ```
-USB (5V) → ESP32 DevKit VIN (5V rail)
-                │
-                ├──► Servo VCC (5V)
-                ├──► LCD VCC (5V)
-                │
+USB (5V) → ESP32 DevKit VIN (5V rail) ──► LCD VCC (5V)
+External regulated 5V supply (≥1A) ─────► Servo VCC
 ESP32 3V3 out ──┤
                 ├──► MFRC522 3.3V
                 ├──► (I2C pullups — usually on-module)
                 │
-ESP32 GND ──────► All component GNDs (common ground)
+ESP32 GND ──────► All component GNDs, including external servo supply GND
 ```
 
 ---
